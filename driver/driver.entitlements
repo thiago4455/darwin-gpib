@@ -4,7 +4,11 @@
     <dict>
         <key>com.apple.developer.driverkit</key>
         <true/>
-        <key>com.apple.developer.driverkit.transport.usb</key>
-        <true/>
+	<key>com.apple.developer.driverkit.transport.usb</key>
+	<array>
+    		<dict><key>idVendor</key><integer>1510</integer></dict>   <!-- Keithley -->
+    		<dict><key>idVendor</key><integer>14627</integer></dict>  <!-- NI -->
+    		<dict><key>idVendor</key><integer>2391</integer></dict>   <!-- Keysight -->
+	</array>
     </dict>
 </plist>

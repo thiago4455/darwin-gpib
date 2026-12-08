@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		EC2F481830C89B8C004521B7 /* IOKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = ECE85F132E27FE5700BB5DC5 /* IOKit.framework */; };
+		EC2F481A30C89B96004521B7 /* CoreFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EC2F481930C89B96004521B7 /* CoreFoundation.framework */; };
+		EC2F481B30C89C4C004521B7 /* gpibd.app in CopyFiles */ = {isa = PBXBuildFile; fileRef = EC2F480730C89953004521B7 /* gpibd.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		EC84CC5F303E1286009105E9 /* libgpib_internal.h in Headers */ = {isa = PBXBuildFile; fileRef = EC84CC57303E1286009105E9 /* libgpib_internal.h */; };
 		EC84CC60303E1286009105E9 /* client.c in Sources */ = {isa = PBXBuildFile; fileRef = EC84CC59303E1286009105E9 /* client.c */; };
 		EC84CC61303E1286009105E9 /* ib_488_2.c in Sources */ = {isa = PBXBuildFile; fileRef = EC84CC5B303E1286009105E9 /* ib_488_2.c */; };
@@ -14,7 +17,6 @@
 		EC84CC63303E1286009105E9 /* ib_traditional.c in Sources */ = {isa = PBXBuildFile; fileRef = EC84CC5C303E1286009105E9 /* ib_traditional.c */; };
 		EC84CC64303E22BB009105E9 /* libgpib.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = EC84CC53303E1224009105E9 /* libgpib.dylib */; };
 		EC84CC65303E22BB009105E9 /* libgpib.dylib in Embed Libraries */ = {isa = PBXBuildFile; fileRef = EC84CC53303E1224009105E9 /* libgpib.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
-		EC84CF04303F23A3009105E9 /* gpibd in CopyFiles */ = {isa = PBXBuildFile; fileRef = EC84CEEE303F2255009105E9 /* gpibd */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		ECE85F002E25486D00BB5DC5 /* DriverKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = ECE85EFF2E25486D00BB5DC5 /* DriverKit.framework */; };
 		ECE85F092E25486D00BB5DC5 /* app.saturno.darwin-gpib.driver.dext in Embed System Extensions */ = {isa = PBXBuildFile; fileRef = ECE85EFD2E25486D00BB5DC5 /* app.saturno.darwin-gpib.driver.dext */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		ECE85F152E27FFD000BB5DC5 /* USBDriverKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = ECE85F112E27FE4C00BB5DC5 /* USBDriverKit.framework */; };
@@ -22,19 +24,19 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		EC2F481C30C89D01004521B7 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = ECB71BE12E23451C000FF10F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EC2F480630C89953004521B7;
+			remoteInfo = gpibd;
+		};
 		EC84CC66303E22BB009105E9 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = ECB71BE12E23451C000FF10F /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = EC84CC52303E1224009105E9;
 			remoteInfo = gpib;
-		};
-		EC84CF01303F234B009105E9 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = ECB71BE12E23451C000FF10F /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = EC84CEED303F2255009105E9;
-			remoteInfo = gpibd;
 		};
 		ECE85F072E25486D00BB5DC5 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -57,31 +59,22 @@
 			name = "Embed Libraries";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		EC84CEEC303F2255009105E9 /* CopyFiles */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = /usr/share/man/man1/;
-			dstSubfolderSpec = 0;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 1;
-		};
 		EC84CF03303F2369009105E9 /* CopyFiles */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
-			dstPath = "";
-			dstSubfolderSpec = 6;
+			dstPath = Contents/Library/LaunchAgents;
+			dstSubfolderSpec = 1;
 			files = (
-				EC84CF04303F23A3009105E9 /* gpibd in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		EC84CF05303F23AD009105E9 /* CopyFiles */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
-			dstPath = Contents/Library/LaunchAgents;
+			dstPath = Contents/Library/LoginItems;
 			dstSubfolderSpec = 1;
 			files = (
+				EC2F481B30C89C4C004521B7 /* gpibd.app in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -99,13 +92,14 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		EC2F480730C89953004521B7 /* gpibd.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = gpibd.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		EC2F481930C89B96004521B7 /* CoreFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreFoundation.framework; path = System/Library/Frameworks/CoreFoundation.framework; sourceTree = SDKROOT; };
 		EC84CC53303E1224009105E9 /* libgpib.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = libgpib.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
 		EC84CC57303E1286009105E9 /* libgpib_internal.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = libgpib_internal.h; sourceTree = "<group>"; };
 		EC84CC59303E1286009105E9 /* client.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = client.c; sourceTree = "<group>"; };
 		EC84CC5A303E1286009105E9 /* error.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = error.c; sourceTree = "<group>"; };
 		EC84CC5B303E1286009105E9 /* ib_488_2.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = ib_488_2.c; sourceTree = "<group>"; };
 		EC84CC5C303E1286009105E9 /* ib_traditional.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = ib_traditional.c; sourceTree = "<group>"; };
-		EC84CEEE303F2255009105E9 /* gpibd */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = gpibd; sourceTree = BUILT_PRODUCTS_DIR; };
 		ECB71BE92E23451C000FF10F /* Open GPIB.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Open GPIB.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		ECE85EFD2E25486D00BB5DC5 /* app.saturno.darwin-gpib.driver.dext */ = {isa = PBXFileReference; explicitFileType = "wrapper.driver-extension"; includeInIndex = 0; path = "app.saturno.darwin-gpib.driver.dext"; sourceTree = BUILT_PRODUCTS_DIR; };
 		ECE85EFF2E25486D00BB5DC5 /* DriverKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = DriverKit.framework; path = System/Library/Frameworks/DriverKit.framework; sourceTree = SDKROOT; };
@@ -114,6 +108,16 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		EC2F481730C89A95004521B7 /* Exceptions for "gpibd" folder in "gpibd" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				"app.saturno.darwin-gpib.gpibd.plist",
+				build.sh,
+				install.sh,
+				uninstall.sh,
+			);
+			target = EC2F480630C89953004521B7 /* gpibd */;
+		};
 		ECE85F0A2E25486D00BB5DC5 /* Exceptions for "driver" folder in "driver" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -124,9 +128,9 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
-		EC84CF07303F23DB009105E9 /* Exceptions for "gpibd" folder in "Copy Files" phase from "Open GPIB" target */ = {
+		EC2F481F30C8A0AE004521B7 /* Exceptions for "gpibd" folder in "Copy Files" phase from "Open GPIB" target */ = {
 			isa = PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet;
-			buildPhase = EC84CF05303F23AD009105E9 /* CopyFiles */;
+			buildPhase = EC84CF03303F2369009105E9 /* CopyFiles */;
 			membershipExceptions = (
 				"app.saturno.darwin-gpib.gpibd.plist",
 			);
@@ -137,7 +141,8 @@
 		EC84CEEF303F2255009105E9 /* gpibd */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				EC84CF07303F23DB009105E9 /* Exceptions for "gpibd" folder in "Copy Files" phase from "Open GPIB" target */,
+				EC2F481F30C8A0AE004521B7 /* Exceptions for "gpibd" folder in "Copy Files" phase from "Open GPIB" target */,
+				EC2F481730C89A95004521B7 /* Exceptions for "gpibd" folder in "gpibd" target */,
 			);
 			path = gpibd;
 			sourceTree = "<group>";
@@ -158,14 +163,16 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		EC84CC51303E1224009105E9 /* Frameworks */ = {
+		EC2F480430C89953004521B7 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				EC2F481A30C89B96004521B7 /* CoreFoundation.framework in Frameworks */,
+				EC2F481830C89B8C004521B7 /* IOKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		EC84CEEB303F2255009105E9 /* Frameworks */ = {
+		EC84CC51303E1224009105E9 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -239,7 +246,7 @@
 				ECB71BE92E23451C000FF10F /* Open GPIB.app */,
 				ECE85EFD2E25486D00BB5DC5 /* app.saturno.darwin-gpib.driver.dext */,
 				EC84CC53303E1224009105E9 /* libgpib.dylib */,
-				EC84CEEE303F2255009105E9 /* gpibd */,
+				EC2F480730C89953004521B7 /* gpibd.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -247,6 +254,7 @@
 		ECE85EFE2E25486D00BB5DC5 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				EC2F481930C89B96004521B7 /* CoreFoundation.framework */,
 				ECE85F132E27FE5700BB5DC5 /* IOKit.framework */,
 				ECE85F112E27FE4C00BB5DC5 /* USBDriverKit.framework */,
 				ECE85EFF2E25486D00BB5DC5 /* DriverKit.framework */,
@@ -275,6 +283,28 @@
 /* End PBXHeadersBuildPhase section */
 
 /* Begin PBXNativeTarget section */
+		EC2F480630C89953004521B7 /* gpibd */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EC2F480F30C89954004521B7 /* Build configuration list for PBXNativeTarget "gpibd" */;
+			buildPhases = (
+				EC2F480330C89953004521B7 /* Sources */,
+				EC2F480430C89953004521B7 /* Frameworks */,
+				EC2F480530C89953004521B7 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				EC84CEEF303F2255009105E9 /* gpibd */,
+			);
+			name = gpibd;
+			packageProductDependencies = (
+			);
+			productName = "gpibd 2";
+			productReference = EC2F480730C89953004521B7 /* gpibd.app */;
+			productType = "com.apple.product-type.application";
+		};
 		EC84CC52303E1224009105E9 /* gpib */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = EC84CC54303E1224009105E9 /* Build configuration list for PBXNativeTarget "gpib" */;
@@ -294,28 +324,6 @@
 			productReference = EC84CC53303E1224009105E9 /* libgpib.dylib */;
 			productType = "com.apple.product-type.library.dynamic";
 		};
-		EC84CEED303F2255009105E9 /* gpibd */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = EC84CEF2303F2255009105E9 /* Build configuration list for PBXNativeTarget "gpibd" */;
-			buildPhases = (
-				EC84CEEA303F2255009105E9 /* Sources */,
-				EC84CEEB303F2255009105E9 /* Frameworks */,
-				EC84CEEC303F2255009105E9 /* CopyFiles */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			fileSystemSynchronizedGroups = (
-				EC84CEEF303F2255009105E9 /* gpibd */,
-			);
-			name = gpibd;
-			packageProductDependencies = (
-			);
-			productName = gpibd;
-			productReference = EC84CEEE303F2255009105E9 /* gpibd */;
-			productType = "com.apple.product-type.tool";
-		};
 		ECB71BE82E23451C000FF10F /* Open GPIB */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = ECB71BF52E23451C000FF10F /* Build configuration list for PBXNativeTarget "Open GPIB" */;
@@ -331,7 +339,7 @@
 			buildRules = (
 			);
 			dependencies = (
-				EC84CF02303F234B009105E9 /* PBXTargetDependency */,
+				EC2F481D30C89D01004521B7 /* PBXTargetDependency */,
 				ECE85F082E25486D00BB5DC5 /* PBXTargetDependency */,
 				EC84CC67303E22BB009105E9 /* PBXTargetDependency */,
 			);
@@ -376,13 +384,13 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 1630;
+				LastSwiftUpdateCheck = 2720;
 				LastUpgradeCheck = 1630;
 				TargetAttributes = {
-					EC84CC52303E1224009105E9 = {
-						CreatedOnToolsVersion = 26.5;
+					EC2F480630C89953004521B7 = {
+						CreatedOnToolsVersion = 27.2;
 					};
-					EC84CEED303F2255009105E9 = {
+					EC84CC52303E1224009105E9 = {
 						CreatedOnToolsVersion = 26.5;
 					};
 					ECB71BE82E23451C000FF10F = {
@@ -413,12 +421,19 @@
 				ECB71BE82E23451C000FF10F /* Open GPIB */,
 				ECE85EFC2E25486D00BB5DC5 /* driver */,
 				EC84CC52303E1224009105E9 /* gpib */,
-				EC84CEED303F2255009105E9 /* gpibd */,
+				EC2F480630C89953004521B7 /* gpibd */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		EC2F480530C89953004521B7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		ECB71BE72E23451C000FF10F /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -436,6 +451,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		EC2F480330C89953004521B7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		EC84CC50303E1224009105E9 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -444,13 +466,6 @@
 				EC84CC61303E1286009105E9 /* ib_488_2.c in Sources */,
 				EC84CC62303E1286009105E9 /* error.c in Sources */,
 				EC84CC63303E1286009105E9 /* ib_traditional.c in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		EC84CEEA303F2255009105E9 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -471,15 +486,15 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		EC2F481D30C89D01004521B7 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EC2F480630C89953004521B7 /* gpibd */;
+			targetProxy = EC2F481C30C89D01004521B7 /* PBXContainerItemProxy */;
+		};
 		EC84CC67303E22BB009105E9 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = EC84CC52303E1224009105E9 /* gpib */;
 			targetProxy = EC84CC66303E22BB009105E9 /* PBXContainerItemProxy */;
-		};
-		EC84CF02303F234B009105E9 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = EC84CEED303F2255009105E9 /* gpibd */;
-			targetProxy = EC84CF01303F234B009105E9 /* PBXContainerItemProxy */;
 		};
 		ECE85F082E25486D00BB5DC5 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -489,6 +504,82 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		EC2F481030C89954004521B7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = gpibd/gpibd.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = (
+					gpibd.c,
+					"$(SRCROOT)/driver/gpib",
+				);
+				INFOPLIST_KEY_LSBackgroundOnly = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 26.6;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "app.saturno.darwin-gpib.gpibd";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		EC2F481130C89954004521B7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = gpibd/gpibd.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = (
+					gpibd.c,
+					"$(SRCROOT)/driver/gpib",
+				);
+				INFOPLIST_KEY_LSBackgroundOnly = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 26.6;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "app.saturno.darwin-gpib.gpibd";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
 		EC84CC55303E1224009105E9 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -539,40 +630,6 @@
 			};
 			name = Release;
 		};
-		EC84CEF3303F2255009105E9 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = gpibd/gpibd.entitlements;
-				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = F34U2UUGXX;
-				ENABLE_HARDENED_RUNTIME = YES;
-				HEADER_SEARCH_PATHS = (
-					"$(SRCROOT)/driver/gpib",
-					"$(SRCROOT)/gpibd",
-				);
-				MACOSX_DEPLOYMENT_TARGET = 26.5;
-				PRELINK_LIBS = "CoreFoundation.framework IOKit.framework";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-			};
-			name = Debug;
-		};
-		EC84CEF4303F2255009105E9 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = gpibd/gpibd.entitlements;
-				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = F34U2UUGXX;
-				ENABLE_HARDENED_RUNTIME = YES;
-				HEADER_SEARCH_PATHS = (
-					"$(SRCROOT)/driver/gpib",
-					"$(SRCROOT)/gpibd",
-				);
-				MACOSX_DEPLOYMENT_TARGET = 26.5;
-				PRELINK_LIBS = "CoreFoundation.framework IOKit.framework";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-			};
-			name = Release;
-		};
 		ECB71BF32E23451C000FF10F /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -606,10 +663,10 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_IDENTITY = "Apple Development";
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				DEVELOPMENT_TEAM = 8882GBMRN6;
+				DEVELOPMENT_TEAM = F34U2UUGXX;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -671,10 +728,10 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_IDENTITY = "Apple Development";
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = 8882GBMRN6;
+				DEVELOPMENT_TEAM = F34U2UUGXX;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -702,13 +759,11 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
 				CODE_SIGN_ENTITLEMENTS = "Open GPIB/darwin_gpib.entitlements";
-				CODE_SIGN_IDENTITY = "-";
-				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = F34U2UUGXX;
-				ENABLE_HARDENED_RUNTIME = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Open GPIB";
@@ -733,13 +788,11 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
 				CODE_SIGN_ENTITLEMENTS = "Open GPIB/darwin_gpib.entitlements";
-				CODE_SIGN_IDENTITY = "-";
-				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = F34U2UUGXX;
-				ENABLE_HARDENED_RUNTIME = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Open GPIB";
@@ -762,8 +815,6 @@
 			buildSettings = {
 				AD_HOC_CODE_SIGNING_ALLOWED = YES;
 				CODE_SIGN_ENTITLEMENTS = driver/driver.entitlements;
-				CODE_SIGN_IDENTITY = "-";
-				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = F34U2UUGXX;
@@ -790,8 +841,6 @@
 			buildSettings = {
 				AD_HOC_CODE_SIGNING_ALLOWED = YES;
 				CODE_SIGN_ENTITLEMENTS = driver/driver.entitlements;
-				CODE_SIGN_IDENTITY = "-";
-				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = F34U2UUGXX;
@@ -816,20 +865,20 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		EC2F480F30C89954004521B7 /* Build configuration list for PBXNativeTarget "gpibd" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EC2F481030C89954004521B7 /* Debug */,
+				EC2F481130C89954004521B7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		EC84CC54303E1224009105E9 /* Build configuration list for PBXNativeTarget "gpib" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				EC84CC55303E1224009105E9 /* Debug */,
 				EC84CC56303E1224009105E9 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		EC84CEF2303F2255009105E9 /* Build configuration list for PBXNativeTarget "gpibd" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				EC84CEF3303F2255009105E9 /* Debug */,
-				EC84CEF4303F2255009105E9 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
