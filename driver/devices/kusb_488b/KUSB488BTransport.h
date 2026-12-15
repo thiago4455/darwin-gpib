@@ -89,6 +89,12 @@ private:
     // before any fresh firmware transfer; harmless when nothing is wrong.
     void recoverFirmwareEngine();
 
+    // Last resort for an engine that stalls even after
+    // recoverFirmwareEngine(): restart the adapter's processor. The device
+    // re-enumerates, so this instance is finished afterwards. At most once per
+    // instance, so a restart that does not help cannot loop.
+    void restartAdapter();
+
     // Go To Standby (release ATN) via the firmware's own operation, vendor
     // request 0xB7 == ibgts. Must be issued between the addressing command
     // bytes and the data phase of every firmware-path transfer.
@@ -160,6 +166,8 @@ private:
     uint8_t                   dataInEP_;
 
     bool                      renAsserted_;
+    bool                      lastBulkStalled_;
+    bool                      restartAttempted_;
     // True while this chip is holding NRFD low after a read that ended on
     // END (the bring-up leaves AUXRA=HLDE). Tracked explicitly so AUX_FH is
     // only ever issued when a holdoff really is outstanding — see

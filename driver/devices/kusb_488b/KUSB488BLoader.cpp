@@ -161,3 +161,18 @@ kern_return_t KUSB488BLoader::downloadFirmware(uint16_t bcdDevice) {
     return kIOReturnSuccess;
 #endif
 }
+
+kern_return_t KUSB488BLoader::restartFirmware() {
+#if !KUSB_HAVE_FIRMWARE
+    return kIOReturnUnsupported;
+#else
+    kern_return_t kr = setCPUReset(true);
+    if (kr != kIOReturnSuccess) return kr;
+    kr = downloadChunked(KUSB_FW_REQ_RAM, 0,
+                         kKusbMainFirmware.data, kKusbMainFirmware.length);
+    // Release the CPU even if the reload failed: held in reset, the adapter
+    // would be dead until it is unplugged.
+    kern_return_t releaseKr = setCPUReset(false);
+    return (kr != kIOReturnSuccess) ? kr : releaseKr;
+#endif
+}

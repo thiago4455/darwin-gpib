@@ -13,8 +13,10 @@
 #include <USBDriverKit/IOUSBHostInterface.h>
 #include <USBDriverKit/IOUSBHostDevice.h>
 #include <USBDriverKit/IOUSBHostPipe.h>
+#include <USBDriverKit/IOUSBHostFamilyDefinitions.h>
 
 #include "KUSB488BTransport.h"
+#include "KUSB488BLoader.h"
 #include "kusb_488b_protocol.h"
 #include "gpib_user.h"    // BusXXX / ValidXXX line masks
 
@@ -128,6 +130,8 @@ bool KUSB488BTransport::init(IOUSBHostInterface *interface,
     cmdOutEP_    = 0;
     dataInEP_    = 0;
     renAsserted_ = false;
+    lastBulkStalled_ = false;
+    restartAttempted_ = false;
     rfdHoldoffPending_ = false;
     return true;
 }
@@ -473,6 +477,7 @@ uint32_t KUSB488BTransport::bulkOut(IOUSBHostPipe *pipe, const uint8_t *bytes,
         return GPIBT_ERR_NOT_READY;
     }
 
+    lastBulkStalled_ = false;
     uint32_t timeoutMs = msFromUsec(timeout_us);
     uint32_t done = 0;
     while (done < len) {
@@ -488,6 +493,7 @@ uint32_t KUSB488BTransport::bulkOut(IOUSBHostPipe *pipe, const uint8_t *bytes,
         kr = pipe->IO(outBuffer_, chunk, &transferred, timeoutMs);
         if (kr != kIOReturnSuccess) {
             os_log(OS_LOG_DEFAULT, "kusb_488b: bulkOut failed 0x%x", kr);
+            lastBulkStalled_ = (kr == kUSBHostReturnPipeStalled);
             return mapIOReturn(kr);
         }
         if (transferred == 0) break;
@@ -675,6 +681,18 @@ void KUSB488BTransport::recoverFirmwareEngine() {
     if (dataOutPipe_) dataOutPipe_->ClearStall(false);
     if (cmdOutPipe_)  cmdOutPipe_->ClearStall(false);
     if (dataInPipe_)  dataInPipe_->ClearStall(false);
+}
+
+void KUSB488BTransport::restartAdapter() {
+    if (restartAttempted_ || !device_ || !owner_) return;
+    restartAttempted_ = true;
+    os_log(OS_LOG_DEFAULT,
+           "kusb_488b: firmware still stalls after recovery; restarting the adapter");
+    KUSB488BLoader loader;
+    kern_return_t kr = kIOReturnNoMemory;
+    if (loader.init(device_, owner_)) kr = loader.restartFirmware();
+    loader.free();
+    os_log(OS_LOG_DEFAULT, "kusb_488b: adapter restart returned 0x%x", kr);
 }
 
 // ---------------------------------------------------------------------------
@@ -973,13 +991,37 @@ uint32_t KUSB488BTransport::sendCommandBytesViaFirmware(const uint8_t *cmds, uin
         if (rc != GPIBT_OK) return rc;
 
         rc = bulkOut(cmdOutPipe_, cmds + done, chunk, timeout_us);
+        if (rc != GPIBT_OK && lastBulkStalled_) {
+            // A stall left over from an earlier failure is cleared by the
+            // recovery. One that survives it means the firmware is stuck.
+            recoverFirmwareEngine();
+            rc = beginTransfer(KUSB_REQ_BEGIN_CMD, KUSB_CMD_SYSTEM_CONTROLLER,
+                               0, chunk, timeout_us);
+            if (rc == GPIBT_OK) {
+                rc = bulkOut(cmdOutPipe_, cmds + done, chunk, timeout_us);
+                if (rc != GPIBT_OK && lastBulkStalled_) {
+                    restartAdapter();
+                    return rc;
+                }
+            }
+        }
         if (rc != GPIBT_OK) { recoverFirmwareEngine(); return rc; }
 
+        // The vendor driver recovers on a wrong end state or a short count
+        // too, not only on a USB error. A command sent to a bus with nothing
+        // switched on ends exactly that way. The cleanup alone is not enough
+        // there (measured 2026-12-15): the next command still stalls, and it
+        // takes the restart above to bring the adapter back.
         uint32_t count = 0;
         rc = pollStatus(KUSB_STATUS_LEN_CMD, KUSB_COUNT_WIDTH_CMD, timeout_us,
                         nullptr, &count, nullptr);
-        if (rc != GPIBT_OK) return rc;
-        if (count != chunk) return GPIBT_ERR_NO_LISTENER;
+        if (rc != GPIBT_OK || count != chunk) {
+            os_log(OS_LOG_DEFAULT,
+                   "kusb_488b: command not accepted (rc=%u, %u of %u bytes)",
+                   rc, count, chunk);
+            recoverFirmwareEngine();
+            return (rc != GPIBT_OK) ? rc : GPIBT_ERR_NO_LISTENER;
+        }
         done += chunk;
     }
     return GPIBT_OK;
@@ -1033,9 +1075,9 @@ uint32_t KUSB488BTransport::writeDataViaFirmware(const uint8_t *buf, uint32_t le
         uint32_t count = 0;
         rc = pollStatus(KUSB_STATUS_LEN_WRITE, KUSB_COUNT_WIDTH_DATA, timeout_us,
                         nullptr, &count, nullptr);
-        if (rc != GPIBT_OK) return rc;
+        if (rc != GPIBT_OK) { recoverFirmwareEngine(); return rc; }
         if (outBytesWritten) *outBytesWritten = done + count;
-        if (count != chunk) return GPIBT_ERR_NO_LISTENER;
+        if (count != chunk) { recoverFirmwareEngine(); return GPIBT_ERR_NO_LISTENER; }
         done += chunk;
     }
 

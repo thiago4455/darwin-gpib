@@ -31,6 +31,12 @@ public:
     // Runs the full download. Returns kIOReturnSuccess on success.
     kern_return_t downloadFirmware(uint16_t bcdDevice);
 
+    // Restart an adapter that is already running (PID 0x488B): hold the 8051
+    // in reset, reload its code, release it. Request 0xA0 is served by the USB
+    // chip itself rather than by the firmware, so it works when the firmware
+    // is stuck. The FPGA keeps its configuration.
+    kern_return_t restartFirmware();
+
 private:
     kern_return_t vendorWrite(uint8_t request, uint16_t wValue, uint16_t wIndex,
                               const uint8_t *data, uint16_t len);
