@@ -12,24 +12,27 @@ As NI's GPIB support ended with macOS 12, this project aims to restore USB GPIB 
 
 <img width="1012" alt="github-banner" src="https://github.com/thiago4455/darwin-gpib/blob/master/.github/screenshot.png?raw=true&">
 
-> [!NOTE]
-> There are no releases in this repository while I await for Apple approval of the DriverKit entitlement.
-
-
 > [!IMPORTANT]
 > Of the 3 included drivers, only KUSB-488B is tested against real instruments.
+
+
+## Installing
+
+Download the latest version from the [releases page](https://github.com/thiago4455/darwin-gpib/releases), unzip it and move `Open GPIB` to the Applications folder. It requires macOS 15.4 or later.
+
+Run the app, click **Install driver**, approve the extension in System Settings, and plug in the adapter. The KUSB-488B firmware is already included.
 
 
 ## Building
 
 The project builds with Xcode. Open `darwin-gpib.xcodeproj` and build the `Open GPIB` scheme.
 
-That produces the app with the driver extension, the `gpibd` broker and `libgpib` all bundled inside it. Run the app, click **Install driver**, approve the extension in System Settings, and plug in the adapter.
+That produces the app with the driver extension, the `gpibd` broker and `libgpib` all bundled inside it.
 
 
 ### KUSB-488B
 > [!IMPORTANT]
-> The KUSB-488B firmware is not included and should be extracted from the Windows drivers. You generate it yourself from a copy of the KI-488 driver package.
+> The KUSB-488B firmware is included in the releases, but not in this repository. To build the app yourself, it should be extracted from the Windows drivers. You generate it yourself from a copy of the KI-488 driver package.
 >
 > You need two files from it: `kusbgpib_fwdlx64.sys` and `USB-GPIB.RBF`. Run `KI-488.exe /a /v"TARGETDIR=C:\KI-488"` to unpack it , then extract the driver package without installing it:
 >
