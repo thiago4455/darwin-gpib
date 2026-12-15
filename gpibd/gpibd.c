@@ -416,6 +416,18 @@ static void handle_peer_event(xpc_connection_t peer, xpc_object_t event) {
 
     if (type != XPC_TYPE_DICTIONARY) return;
 
+    // Enumeration touches no board state, so it never waits behind one. libgpib
+    // relies on that: it uses this op to ask "is gpibd there?" with a deadline,
+    // and another client's long read must not make the answer look like no.
+    if (xpc_dictionary_get_uint64(event, GPIBD_KEY_OP) == GPIBD_OP_LIST_BOARDS) {
+        xpc_retain(event);
+        dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+            handle_request(event, session);
+            xpc_release(event);
+        });
+        return;
+    }
+
     // Onto the owning board's queue. Different adapters proceed in parallel;
     // the same adapter serialises, which the hardware requires anyway.
     uint64_t board = xpc_dictionary_get_uint64(event, GPIBD_KEY_BOARD);

@@ -106,6 +106,10 @@ final class ExtensionManager: NSObject, ObservableObject, OSSystemExtensionReque
             PythonSupport.refreshSymlink()
         }
 
+        // Not chained to the activation result: that can wait indefinitely for
+        // approval in System Settings, and gpibd does not depend on it.
+        Task { await AgentManager.shared.reregister() }
+
         os_log("sysex activation request for %@", Self.identifier)
         let activationRequest = OSSystemExtensionRequest.activationRequest(
             forExtensionWithIdentifier: Self.identifier, queue: .main)

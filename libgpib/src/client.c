@@ -21,6 +21,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #include <IOKit/IOReturn.h>   // kIOReturn* codes still form our return contract
 #include <xpc/xpc.h>
@@ -35,26 +36,131 @@ static pthread_mutex_t g_lock = PTHREAD_MUTEX_INITIALIZER;
 static gpib_board_slot g_slots[GPIB_LIB_MAX_BOARDS];
 static int32_t         g_board_handles[GPIB_LIB_MAX_BOARDS];   // dext handles for open board descriptors
 
-static xpc_connection_t g_broker = NULL;
+// -----------------------------------------------------------------------------
+// Broker connection
+//
+// launchd holds gpibd's service name whether or not gpibd can actually start.
+// If macOS refuses to launch it, a message sits in the queue forever and a
+// plain synchronous send never returns. GPIB operations cannot carry a blanket
+// deadline — T1000s and TNONE are valid timeouts — so instead gpibd has to
+// answer one cheap request within a deadline before anything else is sent.
+// -----------------------------------------------------------------------------
 
-// Lazily bring up the process-wide connection to gpibd. launchd starts the
-// agent on demand, so there is nothing to wait for here.
-static xpc_connection_t broker(void) {
-    static dispatch_once_t once;
-    dispatch_once(&once, ^{
-        xpc_connection_t c = xpc_connection_create_mach_service(
-            GPIBD_SERVICE_NAME, NULL, 0);
-        if (c) {
-            // Failures surface on each synchronous reply; this handler exists
-            // only because XPC requires one before activation. A broker crash
-            // shows up as an error reply and launchd restarts it on the next
-            // message, so there is no reconnect logic to write.
-            xpc_connection_set_event_handler(c, ^(xpc_object_t event) { (void)event; });
+/// Generous: a cold launch on a busy machine, plus launchd's 10 s respawn
+/// throttle, must not be mistaken for a broker that cannot start.
+#define BROKER_START_TIMEOUT_NS (15ull * NSEC_PER_SEC)
+
+typedef enum {
+    BROKER_UNKNOWN = 0,   // not asked yet, or the last broker went away
+    BROKER_ASKING,        // request sent, within its deadline
+    BROKER_STALLED,       // deadline passed; callers fail at once until it answers
+    BROKER_READY,
+} broker_state;
+
+static pthread_mutex_t  g_broker_lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t   g_broker_cond = PTHREAD_COND_INITIALIZER;
+static xpc_connection_t g_broker = NULL;
+static broker_state     g_broker_state = BROKER_UNKNOWN;
+
+/// The broker behind `c` is gone. Its descriptors went with it, so cached
+/// board handles are dropped too.
+static void broker_lost(xpc_connection_t c, int invalid) {
+    int release = 0;
+    pthread_mutex_lock(&g_broker_lock);
+    if (g_broker != c) {
+        pthread_mutex_unlock(&g_broker_lock);
+        return;
+    }
+    // While a request is outstanding its own reply decides the state.
+    if (invalid || g_broker_state == BROKER_READY) g_broker_state = BROKER_UNKNOWN;
+    if (invalid) {
+        // An invalid connection never recovers. Re-registering the agent
+        // causes this; the next call makes a new one.
+        g_broker = NULL;
+        release = 1;
+    }
+    pthread_cond_broadcast(&g_broker_cond);
+    pthread_mutex_unlock(&g_broker_lock);
+
+    pthread_mutex_lock(&g_lock);
+    for (int i = 0; i < GPIB_LIB_MAX_BOARDS; ++i) {
+        g_slots[i].reachable = 0;
+        g_board_handles[i] = -1;
+    }
+    pthread_mutex_unlock(&g_lock);
+
+    if (release) xpc_release(c);
+}
+
+/// Sends the "are you there?" request. Call with g_broker_lock held.
+static void broker_ask(xpc_connection_t c) {
+    xpc_object_t msg = xpc_dictionary_create(NULL, NULL, 0);
+    xpc_dictionary_set_uint64(msg, GPIBD_KEY_OP, GPIBD_OP_LIST_BOARDS);
+    xpc_dictionary_set_uint64(msg, GPIBD_KEY_BOARD, 0);
+    xpc_dictionary_set_uint64(msg, GPIBD_KEY_OUTCAP, sizeof(GPIBDBoardList));
+    g_broker_state = BROKER_ASKING;
+    xpc_connection_send_message_with_reply(
+        c, msg, dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0),
+        ^(xpc_object_t reply) {
+            int ok = xpc_get_type(reply) != XPC_TYPE_ERROR;
+            if (reply == XPC_ERROR_CONNECTION_INVALID) {
+                broker_lost(c, 1);
+                return;
+            }
+            pthread_mutex_lock(&g_broker_lock);
+            // An answer after the deadline still counts: that is how a stalled
+            // process recovers without being restarted.
+            if (g_broker == c) g_broker_state = ok ? BROKER_READY : BROKER_UNKNOWN;
+            pthread_cond_broadcast(&g_broker_cond);
+            pthread_mutex_unlock(&g_broker_lock);
+        });
+    xpc_release(msg);
+}
+
+/// A retained connection to a gpibd known to be answering, or NULL.
+static xpc_connection_t broker_copy(void) {
+    uint64_t deadline = clock_gettime_nsec_np(CLOCK_UPTIME_RAW) + BROKER_START_TIMEOUT_NS;
+    xpc_connection_t ready = NULL;
+
+    pthread_mutex_lock(&g_broker_lock);
+    // Twice, because the first request can land on a broker that is exiting or
+    // on a connection that has just gone invalid.
+    for (int attempt = 0; attempt < 2 && !ready; ++attempt) {
+        if (!g_broker) {
+            xpc_connection_t c = xpc_connection_create_mach_service(
+                GPIBD_SERVICE_NAME, NULL, 0);
+            if (!c) break;
+            xpc_connection_set_event_handler(c, ^(xpc_object_t event) {
+                if (event == XPC_ERROR_CONNECTION_INVALID)          broker_lost(c, 1);
+                else if (event == XPC_ERROR_CONNECTION_INTERRUPTED) broker_lost(c, 0);
+            });
+            g_broker = c;
+            g_broker_state = BROKER_UNKNOWN;
             xpc_connection_activate(c);
         }
-        g_broker = c;
-    });
-    return g_broker;
+
+        if (g_broker_state == BROKER_UNKNOWN) broker_ask(g_broker);
+
+        while (g_broker_state == BROKER_ASKING) {
+            uint64_t now = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
+            if (now >= deadline) {
+                g_broker_state = BROKER_STALLED;
+                pthread_cond_broadcast(&g_broker_cond);
+                break;
+            }
+            uint64_t left = deadline - now;
+            struct timespec wait = { (time_t)(left / NSEC_PER_SEC),
+                                     (long)(left % NSEC_PER_SEC) };
+            pthread_cond_timedwait_relative_np(&g_broker_cond, &g_broker_lock, &wait);
+        }
+
+        if (g_broker_state == BROKER_STALLED) break;
+        if (g_broker_state == BROKER_READY && g_broker) {
+            ready = (xpc_connection_t)xpc_retain(g_broker);
+        }
+    }
+    pthread_mutex_unlock(&g_broker_lock);
+    return ready;
 }
 
 /// One round trip. Returns the broker's kr, or GPIBD_ERR_BAD_REQUEST if the
@@ -62,8 +168,11 @@ static xpc_connection_t broker(void) {
 static int64_t broker_call(int board, uint32_t selector,
                            const void *in, size_t inSize,
                            void *out, size_t *outSize) {
-    xpc_connection_t c = broker();
-    if (!c) return GPIBD_ERR_BAD_REQUEST;
+    xpc_connection_t c = broker_copy();
+    if (!c) {
+        if (outSize) *outSize = 0;
+        return GPIBD_ERR_BAD_REQUEST;
+    }
 
     xpc_object_t msg = xpc_dictionary_create(NULL, NULL, 0);
     xpc_dictionary_set_uint64(msg, GPIBD_KEY_OP, selector);
@@ -71,8 +180,16 @@ static int64_t broker_call(int board, uint32_t selector,
     if (in && inSize) xpc_dictionary_set_data(msg, GPIBD_KEY_IN, in, inSize);
     xpc_dictionary_set_uint64(msg, GPIBD_KEY_OUTCAP, outSize ? *outSize : 0);
 
+    // No deadline here: the operation may legitimately take as long as its
+    // GPIB timeout. If gpibd dies meanwhile, XPC returns an error reply.
     xpc_object_t reply = xpc_connection_send_message_with_reply_sync(c, msg);
     xpc_release(msg);
+    // The event handler reports this too, but possibly after our caller has
+    // already retried.
+    if (xpc_get_type(reply) == XPC_TYPE_ERROR) {
+        broker_lost(c, reply == XPC_ERROR_CONNECTION_INVALID);
+    }
+    xpc_release(c);
 
     if (xpc_get_type(reply) == XPC_TYPE_ERROR) {
         xpc_release(reply);

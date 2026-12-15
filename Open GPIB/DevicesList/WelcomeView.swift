@@ -23,6 +23,7 @@ public struct WelcomeView: View {
     // Drives the driver button's title: what pressing it will actually do
     // depends on what is already installed. See DriverState.
     @ObservedObject private var extensionManager = ExtensionManager.shared
+    @ObservedObject private var agentManager = AgentManager.shared
 
     @State private var isHoveringCloseButton = false
     @State private var appIconAverageColor: Color = .accentColor
@@ -54,6 +55,17 @@ public struct WelcomeView: View {
         ZStack(alignment: .topLeading) {
             mainContent
             dismissButton
+        }
+        .alert(
+            "GPIB service not running",
+            isPresented: Binding(
+                get: { agentManager.reregisterError != nil },
+                set: { if !$0 { agentManager.reregisterError = nil } }
+            )
+        ) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(agentManager.reregisterError ?? "")
         }
     }
 
