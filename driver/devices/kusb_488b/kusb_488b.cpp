@@ -59,7 +59,7 @@ kern_return_t IMPL(kusb_488b, Start) {
     IOUSBHostInterface *usbInterface = OSDynamicCast(IOUSBHostInterface, provider);
     if (!usbInterface) {
         os_log(OS_LOG_DEFAULT, "kusb_488b: provider is not IOUSBHostInterface");
-        return kIOReturnUnsupported;
+        RETURN_START_FAILED(provider, kIOReturnUnsupported);
     }
     usbInterface->retain();
     ivars->interface = usbInterface;
@@ -88,13 +88,13 @@ kern_return_t IMPL(kusb_488b, Start) {
     if (productId == KUSB_PID_LOADER) {
         os_log(OS_LOG_DEFAULT,
                "kusb_488b: device is still in loader mode (PID=0x%04x)", productId);
-        return kIOReturnUnsupported;
+        RETURN_START_FAILED(provider, kIOReturnUnsupported);
     }
 
     ret = usbInterface->Open(this, 0, nullptr);
     if (ret != kIOReturnSuccess) {
         os_log(OS_LOG_DEFAULT, "kusb_488b: IOUSBHostInterface::Open failed 0x%x", ret);
-        return ret;
+        RETURN_START_FAILED(provider, ret);
     }
 
     // Constructed, not just allocated — see IONewZeroConstruct in DriverUtils.h.
@@ -111,14 +111,14 @@ kern_return_t IMPL(kusb_488b, Start) {
     if (!ivars->transport || !ivars->transport->init(usbInterface, this)) {
         os_log(OS_LOG_DEFAULT, "kusb_488b: transport init failed");
         usbInterface->Close(this, 0);
-        return kIOReturnNoMemory;
+        RETURN_START_FAILED(provider, kIOReturnNoMemory);
     }
     uint32_t rc = ivars->transport->attach();
     if (rc != 0) {
         os_log(OS_LOG_DEFAULT, "kusb_488b: transport attach failed rc=%u", rc);
         ivars->transport->detach();
         usbInterface->Close(this, 0);
-        return kIOReturnError;
+        RETURN_START_FAILED(provider, kIOReturnError);
     }
 
     ivars->board = IONewZero(GPIBBoard, 1);
@@ -126,7 +126,7 @@ kern_return_t IMPL(kusb_488b, Start) {
         os_log(OS_LOG_DEFAULT, "kusb_488b: board init failed");
         ivars->transport->detach();
         usbInterface->Close(this, 0);
-        return kIOReturnNoMemory;
+        RETURN_START_FAILED(provider, kIOReturnNoMemory);
     }
 
     ivars->board->setOnline(true);

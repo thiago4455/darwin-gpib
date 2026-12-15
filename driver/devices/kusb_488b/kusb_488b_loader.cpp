@@ -10,6 +10,7 @@
 #include <USBDriverKit/IOUSBHostDevice.h>
 
 #include "kusb_488b_loader.h"
+#include "DriverUtils.h"
 #include "kusb_488b_protocol.h"
 #include "KUSB488BLoader.h"
 
@@ -48,7 +49,7 @@ kern_return_t IMPL(kusb_488b_loader, Start) {
     IOUSBHostDevice *usbDevice = OSDynamicCast(IOUSBHostDevice, provider);
     if (!usbDevice) {
         os_log(OS_LOG_DEFAULT, "kusb_488b_loader: provider is not IOUSBHostDevice");
-        return kIOReturnUnsupported;
+        RETURN_START_FAILED(provider, kIOReturnUnsupported);
     }
     usbDevice->retain();
     ivars->device = usbDevice;
@@ -63,21 +64,21 @@ kern_return_t IMPL(kusb_488b_loader, Start) {
         if (dev->idProduct != KUSB_PID_LOADER) {
             os_log(OS_LOG_DEFAULT,
                    "kusb_488b_loader: PID 0x%04x is not the loader ID", dev->idProduct);
-            return kIOReturnUnsupported;
+            RETURN_START_FAILED(provider, kIOReturnUnsupported);
         }
     }
 
     ret = usbDevice->Open(this, 0, 0);
     if (ret != kIOReturnSuccess) {
         os_log(OS_LOG_DEFAULT, "kusb_488b_loader: device Open failed 0x%x", ret);
-        return ret;
+        RETURN_START_FAILED(provider, ret);
     }
 
     ivars->loader = IONewZero(KUSB488BLoader, 1);
     if (!ivars->loader || !ivars->loader->init(usbDevice, this)) {
         os_log(OS_LOG_DEFAULT, "kusb_488b_loader: loader init failed");
         usbDevice->Close(this, 0);
-        return kIOReturnNoMemory;
+        RETURN_START_FAILED(provider, kIOReturnNoMemory);
     }
 
     ret = ivars->loader->downloadFirmware(bcdDevice);
@@ -85,7 +86,7 @@ kern_return_t IMPL(kusb_488b_loader, Start) {
     if (ret != kIOReturnSuccess) {
         os_log(OS_LOG_DEFAULT,
                "kusb_488b_loader: firmware download failed 0x%x", ret);
-        return ret;
+        RETURN_START_FAILED(provider, ret);
     }
 
     // The device drops off the bus and comes back as PID 0x488B; there is

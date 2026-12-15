@@ -60,7 +60,7 @@ kern_return_t IMPL(ni_usb, Start) {
     IOUSBHostInterface *usbInterface = OSDynamicCast(IOUSBHostInterface, provider);
     if (!usbInterface) {
         os_log(OS_LOG_DEFAULT, "ni_usb: provider is not IOUSBHostInterface");
-        return kIOReturnUnsupported;
+        RETURN_START_FAILED(provider, kIOReturnUnsupported);
     }
     usbInterface->retain();
     ivars->interface = usbInterface;
@@ -72,7 +72,7 @@ kern_return_t IMPL(ni_usb, Start) {
     if (!cfgDesc || !ifDesc) {
         os_log(OS_LOG_DEFAULT, "ni_usb: failed to get USB descriptors");
         if (cfgDesc) IOFree((void *)cfgDesc, cfgDesc->bLength);
-        return kIOReturnError;
+        RETURN_START_FAILED(provider, kIOReturnError);
     }
 
     IOUSBHostDevice *usbDevice = nullptr;
@@ -97,7 +97,7 @@ kern_return_t IMPL(ni_usb, Start) {
     ret = usbInterface->Open(this, 0, nullptr);
     if (ret != kIOReturnSuccess) {
         os_log(OS_LOG_DEFAULT, "ni_usb: IOUSBHostInterface::Open failed 0x%x", ret);
-        return ret;
+        RETURN_START_FAILED(provider, ret);
     }
 
     // Build the transport.
@@ -105,19 +105,19 @@ kern_return_t IMPL(ni_usb, Start) {
     ivars->transport = IONewZeroConstruct<NIUSBTransport>();
     if (!ivars->transport || !ivars->transport->init(usbInterface)) {
         os_log(OS_LOG_DEFAULT, "ni_usb: transport init failed");
-        return kIOReturnNoMemory;
+        RETURN_START_FAILED(provider, kIOReturnNoMemory);
     }
     uint32_t rc = ivars->transport->attach();
     if (rc != 0) {
         os_log(OS_LOG_DEFAULT, "ni_usb: transport attach failed rc=%u", rc);
-        return kIOReturnError;
+        RETURN_START_FAILED(provider, kIOReturnError);
     }
 
     // Build the board state machine.
     ivars->board = IONewZero(GPIBBoard, 1);
     if (!ivars->board || !ivars->board->init(ivars->transport)) {
         os_log(OS_LOG_DEFAULT, "ni_usb: board init failed");
-        return kIOReturnNoMemory;
+        RETURN_START_FAILED(provider, kIOReturnNoMemory);
     }
 
     // Bring the board online with M1 defaults (system controller, REN asserted).

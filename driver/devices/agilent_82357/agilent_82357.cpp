@@ -59,7 +59,7 @@ kern_return_t IMPL(agilent_82357, Start) {
     IOUSBHostInterface *usbInterface = OSDynamicCast(IOUSBHostInterface, provider);
     if (!usbInterface) {
         os_log(OS_LOG_DEFAULT, "agilent_82357: provider is not IOUSBHostInterface");
-        return kIOReturnUnsupported;
+        RETURN_START_FAILED(provider, kIOReturnUnsupported);
     }
     usbInterface->retain();
     ivars->interface = usbInterface;
@@ -90,14 +90,14 @@ kern_return_t IMPL(agilent_82357, Start) {
     if (productId == AGILENT_PID_82357A_PRE || productId == AGILENT_PID_82357B_PRE) {
         os_log(OS_LOG_DEFAULT, "agilent_82357: pre-firmware device (PID=0x%04x); "
                "firmware upload not yet supported", productId);
-        return kIOReturnUnsupported;
+        RETURN_START_FAILED(provider, kIOReturnUnsupported);
     }
 
     // Open the interface so we can walk pipes.
     ret = usbInterface->Open(this, 0, nullptr);
     if (ret != kIOReturnSuccess) {
         os_log(OS_LOG_DEFAULT, "agilent_82357: IOUSBHostInterface::Open failed 0x%x", ret);
-        return ret;
+        RETURN_START_FAILED(provider, ret);
     }
 
     // Build and attach the transport.
@@ -105,19 +105,19 @@ kern_return_t IMPL(agilent_82357, Start) {
     ivars->transport = IONewZeroConstruct<Agilent82357Transport>();
     if (!ivars->transport || !ivars->transport->init(usbInterface, this, productId)) {
         os_log(OS_LOG_DEFAULT, "agilent_82357: transport init failed");
-        return kIOReturnNoMemory;
+        RETURN_START_FAILED(provider, kIOReturnNoMemory);
     }
     uint32_t rc = ivars->transport->attach();
     if (rc != 0) {
         os_log(OS_LOG_DEFAULT, "agilent_82357: transport attach failed rc=%u", rc);
-        return kIOReturnError;
+        RETURN_START_FAILED(provider, kIOReturnError);
     }
 
     // Build the board state machine.
     ivars->board = IONewZero(GPIBBoard, 1);
     if (!ivars->board || !ivars->board->init(ivars->transport)) {
         os_log(OS_LOG_DEFAULT, "agilent_82357: board init failed");
-        return kIOReturnNoMemory;
+        RETURN_START_FAILED(provider, kIOReturnNoMemory);
     }
 
     // Bring the board online (system controller, REN asserted).

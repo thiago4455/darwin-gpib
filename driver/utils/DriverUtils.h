@@ -30,4 +30,19 @@ static inline T *IONewZeroConstruct() {
     return object;
 }
 
+// Every failure in Start() after super::Start() succeeded must go through here.
+// DriverKit does not stop a service whose Start() fails: without this, the
+// service keeps its dext process alive until the Mac restarts, and while that
+// process exists macOS cannot finish replacing the driver. The next adapter
+// plugged in is then matched to the old, already removed, version and never
+// starts (measured 2026-12-15 on an update from build 2.1 to 3).
+//
+// Only usable inside an IMPL(..., Start).
+#define RETURN_START_FAILED(provider, code)        \
+    do {                                           \
+        kern_return_t startError_ = (code);        \
+        Stop(provider, SUPERDISPATCH);             \
+        return startError_;                        \
+    } while (0)
+
 #endif /* DriverUtils_h */
